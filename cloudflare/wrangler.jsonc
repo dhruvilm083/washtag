@@ -15,8 +15,7 @@
   },
   "routes": [{ "pattern": "washtag.daedalus.productions", "custom_domain": true }],
   "observability": { "enabled": true }
-  // Secrets, set once with `npx wrangler secret put NAME` (never in this file):
-  //   GEMINI_API_KEY, APP_TOKEN
+  // Secret, set once with `npx wrangler secret put GEMINI_API_KEY` (never in this file).
   // Optional plain variable if the free daily Gemini limit runs out:
   //   "vars": { "GEMINI_MODEL": "gemini-3.5-flash-lite" }
 }

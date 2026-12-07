@@ -1,4 +1,4 @@
-/* Washtag web app. Colours are the iPhone app's Theme.swift, light and dark. */
+/* Washtag web app. Light and dark colours. */
 :root {
   --bg: #E6EDF1; --surface: #FFFFFF; --surface2: #F3F7F9; --ink: #16233F; --ink2: #4A5874; --line: #C9D5DD;
   --tub: #2358C9; --tub-soft: #DCE6FA; --dry: #A8650F; --dry-soft: #F8EBD6; --care: #2E7D6B; --care-soft: #DDF0EA;

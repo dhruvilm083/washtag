@@ -5,14 +5,13 @@
 //   GET  /api/washtag?op=product&src=upcitemdb|opf|obf|off&code=...
 //   GET  /api/washtag?op=health
 //
-// Browsers must come from the same site; the iPhone app sends the APP_TOKEN header instead.
+// Only Washtag's own pages may call it: browsers must come from the same site.
 
 import { HttpError, json, route } from "./api";
 
 export interface WebEnv {
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
-  APP_TOKEN?: string;
 }
 
 const AI_OPS = new Set(["label", "digits", "enrich", "suggest", "appliance", "websearch"]);
@@ -30,9 +29,7 @@ export async function handleWebApi(req: Request, env: WebEnv): Promise<Response>
   const op = url.searchParams.get("op") || "";
   try {
     if (op === "health") return json({ ok: true, ai: Boolean(env.GEMINI_API_KEY) });
-    // The iPhone app proves itself with the shared app token; browsers by coming from this site.
-    const appToken = env.APP_TOKEN;
-    if (!(appToken && req.headers.get("x-washtag-token") === appToken)) checkSameSite(req, url);
+    checkSameSite(req, url);
 
     if (op === "product" && req.method === "GET") {
       const make = PRODUCT_SOURCES[url.searchParams.get("src") || ""];
