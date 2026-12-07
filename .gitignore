@@ -8,3 +8,7 @@ backend/node_modules/
 backend/.wrangler/
 backend/dist/
 backend/.dev.vars
+
+cloudflare/node_modules/
+cloudflare/.wrangler/
+cloudflare/.dev.vars
