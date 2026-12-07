@@ -1,5 +1,4 @@
-// The Washtag API routes, shared by the Cloudflare Worker (index.ts, for the iPhone app)
-// and the Vercel function (api/washtag.ts, for the web app). Each host does its own
+// The Washtag API routes, used by web.ts (the Cloudflare Worker and the Vercel function). Each host does its own
 // auth and rate limiting, then hands the request here.
 
 import { DIGITS_PROMPT, LABEL_PROMPT, appliancePrompt, enrichPrompt, suggestPrompt, webSearchPrompt } from "./prompts";

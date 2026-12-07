@@ -22,7 +22,7 @@ export function toCanvas(img, maxSide) {
   return c;
 }
 
-/** JPEG base64 (no data: prefix) for the AI, sized like the iPhone app sends it. */
+/** JPEG base64 (no data: prefix) for the AI, sized to keep uploads small. */
 export function jpegBase64(img) {
   return toCanvas(img, 1600).toDataURL("image/jpeg", 0.85).split(",")[1];
 }

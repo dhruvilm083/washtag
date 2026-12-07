@@ -8,6 +8,3 @@ export const ADSENSE = { client: "", slot: "" };
 // each product suggestion gets a "Shop on Amazon" link that earns a commission.
 // Leave empty to show no shopping links.
 export const AFFILIATE = { amazonTag: "" };
-
-// The iPhone app on the App Store. Placeholder until the app is listed.
-export const STORE_URL = "https://apps.apple.com/app/washtag/id0000000000";
