@@ -2,9 +2,7 @@ name: Deploy to Cloudflare Workers
 
 on:
   push:
-    # The claude/cloudflare-workers-* entry lets the PR branch deploy for testing before merge.
-    # Remove it after merging.
-    branches: [main, "claude/cloudflare-workers-*"]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
