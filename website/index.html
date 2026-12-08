@@ -143,9 +143,20 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lede { margin-top: 22px; font-size: 19px; color: var(--ink-2); max-width: 34em; }
 .cta-row { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .cta-note { margin-top: 14px; color: var(--ink-2); font-size: 15px; }
-.hero-art { position: relative; display: grid; place-items: center; }
-.hero-art .phone { zoom: 1.18; }
-.conf { color: var(--green-fg); background: var(--green-soft); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+.hero-art { position: relative; display: grid; place-items: center; min-height: 560px; }
+.blob { position: absolute; border-radius: 50%; background: var(--ice); }
+.b1 { width: 440px; height: 440px; max-width: 100%; aspect-ratio: 1; }
+.b2 { width: 120px; height: 120px; right: 2%; top: 4%; background: var(--blue); opacity: .9; }
+.b3 { width: 56px; height: 56px; left: 6%; bottom: 10%; background: var(--solid); }
+.float { position: absolute; z-index: 2; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px 9px 10px; display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14px; box-shadow: 0 10px 30px -12px rgba(15,59,168,.35); white-space: nowrap; }
+.float .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ice); color: var(--blue); }
+.float .ic svg { width: 18px; height: 18px; }
+.f1 { left: -2%; top: 18%; animation: bob 6s ease-in-out infinite; }
+.f2 { right: -4%; top: 48%; animation: bob 7s ease-in-out -2s infinite; }
+.f3 { left: 4%; bottom: 20%; animation: bob 6.5s ease-in-out -4s infinite; }
+.f2 .ic { background: var(--red-soft); color: var(--red-fg); }
+.conf { font-weight: 600; font-size: 12px; color: var(--green-fg); background: var(--green-soft); padding: 2px 8px; border-radius: 999px; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
 
 /* phone */
 .phone { position: relative; z-index: 1; width: 272px; max-width: 100%; aspect-ratio: 9 / 19.2; background: var(--black); border-radius: 46px; padding: 10px; min-height: 0; box-shadow: 0 40px 80px -30px rgba(10,13,20,.45), inset 0 0 0 2px #2A2F3A; flex: none; }
@@ -288,6 +299,7 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
 
 @media (max-width: 900px) {
   .hero-grid, .sec-head, .modes { grid-template-columns: 1fr; }
+  .hero-art { min-height: 520px; }
   .feats, .steps { grid-template-columns: 1fr 1fr; }
   
 }
@@ -296,8 +308,11 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
   .nav-links a.l { display: none; }
   .feats, .steps { grid-template-columns: 1fr; }
   .hero { padding-block: 24px 40px; }
-  .hero-art { padding-block: 24px; }
-  .hero-art .phone { zoom: 1.05; }
+  .hero-art { min-height: 0; padding-block: 24px; }
+  .f1 { left: 0; top: 10%; } .f2 { right: 0; } .f3 { left: 0; }
+  .b1 { width: 320px; height: 320px; }
+  .b2 { width: 72px; height: 72px; }
+  .float { font-size: 12.5px; }
   section { padding-block: 56px; }
   .btn-cta { width: 100%; justify-content: center; }
   .screens-band, .dl { border-radius: 32px; padding-block: 48px; }
@@ -416,6 +431,12 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
       </div>
 
       <div class="hero-art" aria-hidden="true">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+        <div class="float f1"><span class="ic"><svg><use href="#i-washer"/></svg></span>Towels first, then darks</div>
+        <div class="float f2"><span class="ic"><svg><use href="#s-notumble"/></svg></span>Pull the sweater out first</div>
+        <div class="float f3"><span class="ic"><svg><use href="#i-order"/></svg></span>All done by <span class="conf">2:25 pm</span></div>
 
         <!-- Hero phone: the laundry plan -->
         <div class="phone">
@@ -427,7 +448,7 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
               <div class="card" style="padding:6px 10px;display:flex;align-items:center;gap:8px"><svg style="width:18px;height:18px;color:var(--a-tub)"><use href="#i-washer"/></svg><span><b>Your washer &amp; dryer</b><br><span class="muted">Front loader · Electric dryer</span></span></div>
               <div class="card">
                 <h4 style="font-size:13px;margin-bottom:2px">Washtag recommends 3 loads</h4>
-                <div class="muted">Start 11:00 · <span class="conf">done by 2:25 pm</span></div>
+                <div class="muted">Start 11:00 · done by 2:25 pm</div>
                 <div class="mtl" aria-hidden="true">
                   <span class="mtl-k">Washer</span><div class="mtl-lane"><i class="w" style="left:0;width:39%">1</i><i class="w" style="left:39%;width:34%">2</i><i class="w" style="left:73%;width:27%">3</i></div>
                   <span class="mtl-k">Dryer</span><div class="mtl-lane"><i class="d" style="left:39%;width:29%">1</i><i class="d" style="left:73%;width:24%">2</i></div>
@@ -445,7 +466,6 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                 <div style="font-weight:700">3 · Wool &amp; silk</div>
                 <div class="muted">Wash 1:30 · low spin · dry flat on the rack</div>
               </div>
-              <div class="warn"><b>Before drying load 1:</b> pull the wool sweater out and lay it flat.</div>
             </div>
             <div class="tabbar">
               <span class="tab"><svg><use href="#i-scan"/></svg>Scan</span>
