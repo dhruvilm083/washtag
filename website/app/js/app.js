@@ -116,17 +116,23 @@ function viewScan() {
   <div class="photo">
     ${s.imgURL ? `<img src="${s.imgURL}" alt="Your photo">` : `<b>Scan anything laundry</b>
       <p class="small muted" style="margin:0;text-align:center">Point the camera at a care label, a barcode, or a product like a detergent bottle. Washtag works out which it is.</p>`}
-    <button class="btn primary" type="button" data-act="scan-open" ${s.busy ? "disabled" : ""}>${ICON.viewfinder}Scan</button>
+    <button class="btn primary big" type="button" data-act="scan-open" ${s.busy ? "disabled" : ""}>${ICON.viewfinder}Scan</button>
     <div class="row" style="justify-content:center">
-      <button class="btn" type="button" data-act="pick">${ICON.photo}Choose photo</button>
+      <button class="btn big" type="button" data-act="pick">${ICON.photo}Choose photo</button>
       ${s.img && !s.busy ? `<button class="btn" type="button" data-act="retry">Read again</button>` : ""}
     </div>
   </div>
   ${manualEntry()}
   ${s.busy ? `<div class="row"><button class="btn" type="button" data-act="stop">Stop</button></div>` : ""}
   ${s.status ? `<div class="status ${s.statusErr ? "err" : ""}" role="status">${s.busy ? `<span class="spin" aria-hidden="true"></span>` : ""}<span>${esc(s.status)}</span></div>` : ""}
+  ${s.busy && !s.current ? skeleton() : ""}
   ${s.current ? recordView(s.current, "scan") : ""}
   <div class="ad-slot" id="ad"></div>`;
+}
+
+/** Placeholder card shown while a photo is being read, shaped like the result that will replace it. */
+function skeleton() {
+  return `<div class="tag skel" aria-hidden="true"><i style="width:55%;height:22px"></i><i style="width:90%"></i><i style="width:75%"></i><i style="width:40%;margin-top:8px;height:18px"></i><i style="width:85%"></i><i style="width:60%"></i></div>`;
 }
 
 function typedHint(raw) {
@@ -145,7 +151,7 @@ function manualEntry() {
     <h2><label for="typed">Or type a barcode or item number</label></h2>
     <div class="row" style="flex-wrap:nowrap">
       <input type="text" id="typed" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="e.g. 012345678905" data-bind="scan.typed" value="${esc(ui.scan.typed)}">
-      <button class="btn" type="submit">Look up</button>
+      <button class="btn" type="submit" ${ui.scan.busy ? "disabled" : ""}>${ui.scan.busy ? `<span class="spin" aria-hidden="true"></span>` : ""}Look up</button>
     </div>
     <p class="tiny ${bad ? "bad" : "muted"}" id="typed-hint">${esc(typedHint(v))}</p>
   </form>`;

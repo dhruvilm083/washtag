@@ -25,8 +25,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one centred 1120px column of soft bubbles on white and ice blue, one black band for the download call. Single light look by design. */
+/* Layout: one centred 1120px column of soft cards on white and ice blue, one dark band for the final call.
+   Design system: colour tokens below, plus one radius/spacing scale. Blue is the single accent (CTAs, active states, icons). */
 :root {
+  --r-sm: 12px; --r-md: 20px; --r-card: 28px; --r-band: 48px;
+  --pad-card: 28px; --gap-card: 16px; --gap-group: 12px; --sec-y: 88px;
   --blue: #1F5BE0;
   --blue-deep: #0F3BA8;
   --ice: #E4EEFF;
@@ -86,15 +89,18 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; margin: 0; }
+p, figcaption, li { text-wrap: pretty; }
+.num, .tl-ticks, .tl-head span, .conf, .conf-demo span, .step .n, .screen, .tl-lane i { font-variant-numeric: tabular-nums; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .mono { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .04em; }
 h1, h2, h3 { font-family: var(--f-display); font-weight: 600; letter-spacing: -.02em; text-wrap: balance; margin: 0; line-height: 1.08; }
+h1, h2 { margin-left: -.04em; } /* optical: pull the display face's side bearing back to the text edge */
 h1 { font-size: clamp(38px, 5.4vw, 64px); }
 h2 { font-size: clamp(28px, 3.8vw, 44px); }
-h3 { font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+h3 { font-size: 19px; font-weight: 500; letter-spacing: -.01em; line-height: 1.2; }
 p { margin: 0; }
 
 /* nav */
@@ -108,50 +114,42 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav-links a.l:hover { background: var(--ice); color: var(--ink); }
 
 /* buttons */
-.btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 999px; padding: 12px 20px; border: 0; cursor: pointer; transition: transform .15s ease, background .15s ease; font-family: var(--f-body); }
+.btn { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 999px; padding: 12px 20px; border: 0; cursor: pointer; transition: transform .15s ease, background .15s ease, box-shadow .15s ease; font-family: var(--f-body); }
 .btn:hover { transform: translateY(-1px); }
+.btn:active { transform: scale(.97); }
+.btn-blue { background: var(--blue); color: var(--on-accent); }
+.btn-blue:hover { box-shadow: 0 10px 24px -10px var(--blue); }
+.btn-cta { font-size: 18px; padding: 16px 28px; gap: 12px; }
+.btn-cta .arr { transition: transform .2s ease; }
+.btn-cta:hover .arr { transform: translateX(3px); }
+.btn .spin { display: none; width: 18px; height: 18px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+.btn.is-loading .spin { display: block; }
+.btn.is-loading .arr { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .btn-black { background: var(--solid); color: var(--on-solid); }
 .btn-ghost { background: var(--ice); color: var(--ink); }
 .btn-white { background: var(--white); color: var(--black); }
 .theme-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--ice); color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none; }
-.theme-btn svg { width: 18px; height: 18px; }
+.theme-btn svg { width: 18px; height: 18px; transition: transform .35s ease; }
+.theme-btn:active svg { transform: rotate(40deg); }
 .theme-btn .moon { display: none; }
 .is-dark .theme-btn .sun { display: none; }
 .is-dark .theme-btn .moon { display: block; }
-.store { padding: 10px 22px 10px 16px; }
-.store svg { flex: none; }
-.store span { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
-.store small { font-size: 11px; font-weight: 500; opacity: .75; }
-.store b { font-size: 17px; }
 
 /* hero */
 .hero { position: relative; padding-block: 48px 72px; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
-.pill { display: inline-flex; align-items: center; gap: 8px; background: var(--ice); color: var(--blue-deep); border-radius: 999px; padding: 6px 14px 6px 8px; font-family: var(--f-mono); font-size: 12.5px; }
-.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); display: block; margin-left: 4px; box-shadow: 0 0 0 4px rgba(31,91,224,.18); }
-.hero h1 { margin-top: 22px; }
-.hero h1 em { font-style: normal; color: var(--blue); }
+.hero h1 .accent { color: var(--blue); }
 .lede { margin-top: 22px; font-size: 19px; color: var(--ink-2); max-width: 34em; }
 .cta-row { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.cta-note { margin-top: 14px; color: var(--ink-2); }
-.hero-art { position: relative; display: grid; place-items: center; min-height: 560px; }
-.blob { position: absolute; border-radius: 50%; background: var(--ice); }
-.b1 { width: 440px; height: 440px; max-width: 100%; aspect-ratio: 1; }
-.b2 { width: 120px; height: 120px; right: 2%; top: 4%; background: var(--blue); opacity: .9; }
-.b3 { width: 56px; height: 56px; left: 6%; bottom: 10%; background: var(--solid); }
-.float { position: absolute; z-index: 2; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px 9px 10px; display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 14px; box-shadow: 0 10px 30px -12px rgba(15,59,168,.35); white-space: nowrap; }
-.float .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ice); color: var(--blue); }
-.float .ic svg { width: 18px; height: 18px; }
-.f1 { left: -2%; top: 18%; animation: bob 6s ease-in-out infinite; }
-.f2 { right: -4%; top: 48%; animation: bob 7s ease-in-out -2s infinite; }
-.f3 { left: 4%; bottom: 20%; animation: bob 6.5s ease-in-out -4s infinite; }
-.f2 .ic { background: var(--red-soft); color: var(--red-fg); }
-.conf { font-family: var(--f-mono); font-size: 12px; color: var(--green-fg); background: var(--green-soft); padding: 2px 8px; border-radius: 999px; }
-@keyframes bob { 50% { transform: translateY(-8px); } }
+.cta-note { margin-top: 14px; color: var(--ink-2); font-size: 15px; }
+.hero-art { position: relative; display: grid; place-items: center; }
+.hero-art .phone { zoom: 1.18; }
+.conf { color: var(--green-fg); background: var(--green-soft); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
 
 /* phone */
-.phone { position: relative; z-index: 1; width: 272px; max-width: 100%; aspect-ratio: 9 / 19.2; background: var(--black); border-radius: 46px; padding: 10px; box-shadow: 0 40px 80px -30px rgba(10,13,20,.45), inset 0 0 0 2px #2A2F3A; flex: none; }
-.screen { position: relative; height: 100%; border-radius: 37px; overflow: hidden; background: var(--a-bg); color: var(--a-ink); font-family: -apple-system, "SF Pro Text", var(--f-body); font-size: 10.5px; line-height: 1.35; display: flex; flex-direction: column; }
+.phone { position: relative; z-index: 1; width: 272px; max-width: 100%; aspect-ratio: 9 / 19.2; background: var(--black); border-radius: 46px; padding: 10px; min-height: 0; box-shadow: 0 40px 80px -30px rgba(10,13,20,.45), inset 0 0 0 2px #2A2F3A; flex: none; }
+.screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; background: var(--a-bg); color: var(--a-ink); font-family: -apple-system, "SF Pro Text", var(--f-body); font-size: 10.5px; line-height: 1.35; display: flex; flex-direction: column; }
 .island { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 76px; height: 22px; border-radius: 999px; background: var(--black); z-index: 3; }
 .sbar { display: flex; justify-content: space-between; padding: 12px 22px 0 26px; font-weight: 600; font-size: 11px; height: 34px; flex: none; }
 .sbar .r { display: flex; gap: 4px; align-items: center; }
@@ -159,7 +157,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .scr-body { flex: 1; padding: 4px 12px 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
 .scr-title { font-size: 21px; font-weight: 700; letter-spacing: -.01em; padding: 2px 2px 2px; }
 .tabbar { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--a-tabbar); border-top: 1px solid var(--a-line); padding: 6px 6px 16px; }
-.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8.5px; color: #8A96AC; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8.5px; color: var(--a-ink2); }
 .tab svg { width: 17px; height: 17px; }
 .tab.on { color: var(--a-tub); }
 .card { background: var(--a-surface); border: 1.2px solid var(--a-line); border-radius: 11px; padding: 9px 10px; }
@@ -175,6 +173,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ios-btns { display: flex; gap: 6px; }
 .ios-btn { border-radius: 999px; padding: 5px 10px; font-weight: 600; font-size: 9.5px; background: var(--a-tubsoft); color: var(--a-tub); }
 .ios-btn.p { background: var(--a-tub); color: #fff; }
+.ios-btn.big { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 18px; border-radius: 8px; font-size: 10.5px; }
+.ios-btn.big svg { width: 12px; height: 12px; }
+.ios-btn.ghost { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 8px; }
 .status { background: var(--a-surface2); border-radius: 9px; padding: 7px 9px 7px 12px; position: relative; overflow: hidden; }
 .status::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--a-tub); }
 
@@ -218,65 +219,62 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .dose .big { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .dose small { opacity: .7; font-size: 8.5px; }
 .warn { background: var(--a-stopsoft); border-radius: 9px; padding: 7px 9px; color: var(--a-warnfg); }
-.search { background: var(--a-search); border-radius: 9px; padding: 6px 9px; color: #8A96AC; display: flex; gap: 5px; align-items: center; }
+.search { background: var(--a-search); border-radius: 9px; padding: 6px 9px; color: var(--a-ink2); display: flex; gap: 5px; align-items: center; }
 .search svg { width: 11px; height: 11px; }
 
 /* sections */
-section { padding-block: 72px; }
-.eyebrow { display: inline-block; color: var(--blue); margin-bottom: 14px; text-transform: uppercase; }
+section { padding-block: var(--sec-y); }
 .sec-head { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: end; margin-bottom: 40px; }
+.sec-head p { padding-bottom: .3em; } /* sits on the headline's baseline, not its box */
 .sec-head p { color: var(--ink-2); max-width: 32em; }
 
 /* modes */
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.mode { border-radius: 36px; padding: 32px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mode { border-radius: var(--r-card); padding: var(--pad-card); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .mode.m1 { background: var(--ice); }
 .mode.m2 { background: var(--band); color: var(--white); border: 1px solid var(--band-line); }
-.mode.m2 p { color: #B7C1D6; }
+.mode.m2 p { color: #C3CCDE; }
 .mode p { color: var(--ink-2); }
-.mode-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--blue); }
+.fi, .mode-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--blue); flex: none; margin-bottom: 6px; }
+.fi svg, .mode-ic svg { width: 22px; height: 22px; }
 .mode.m2 .mode-ic { background: var(--blue); color: var(--on-accent); }
-.mode-ic svg { width: 28px; height: 28px; }
 .mode .eg { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; }
-.mode .eg span { border-radius: 999px; padding: 6px 12px; background: var(--surface); color: var(--ink); }
-.mode.m2 .eg span { background: #1A2030; color: #DCE6FA; }
+.mode .eg span { border-radius: 999px; padding: 6px 12px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 500; }
+.mode .eg.mono span { font-family: var(--f-mono); font-size: 12.5px; font-weight: 400; }
+.mode.m2 .eg span { background: #1F2638; color: #E4ECFF; }
 
 /* features */
-.feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.feat { background: var(--ice-2); border: 1px solid var(--line); border-radius: 28px; padding: 26px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.feat .fi { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: var(--on-accent); }
-.feat .fi svg { width: 22px; height: 22px; }
+.feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-card); }
+.feat, .pp, .step { border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--pad-card); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.feat { background: var(--ice-2); }
+.feat .fi, .pp .fi, .step .n { background: var(--ice); color: var(--blue); }
 .feat p { color: var(--ink-2); font-size: 16px; }
 .conf-demo { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-.conf-demo span { font-family: var(--f-mono); font-size: 12px; border-radius: 999px; padding: 3px 10px; }
+.conf-demo span { font-size: 13px; font-weight: 600; border-radius: 999px; padding: 3px 10px; }
 .cd-h { background: var(--green-soft); color: var(--green-fg); }
 .cd-m { background: var(--amber-soft); color: var(--amber-fg); }
 .cd-l { background: var(--red-soft); color: var(--red-fg); }
 
 /* screens */
-.screens-band { background: var(--ice); border-radius: 48px; padding-block: 64px; margin-inline: max(8px, env(safe-area-inset-left, 0px)); }
+.screens-band { background: var(--ice); border-radius: var(--r-band); padding-block: 64px; margin-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .shots { display: flex; gap: 22px; overflow-x: auto; padding: 8px 4px 24px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
 .shots .phone { width: 246px; }
-.shot { scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; flex: none; }
+.shot { scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px; flex: none; }
 .shot figcaption { text-align: center; }
 .shot figcaption b { display: block; font-family: var(--f-display); font-weight: 500; font-size: 15px; }
 .shot figcaption span { color: var(--ink-2); font-size: 14px; }
 figure { margin: 0; }
-.mock-note { text-align: center; color: var(--ink-2); margin-top: 8px; }
+.mock-note { text-align: center; color: var(--ink-2); margin-top: 8px; font-size: 14px; }
 
 /* steps */
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
-.step { border-radius: 28px; border: 1px solid var(--line); padding: 26px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.step .n { width: 40px; height: 40px; border-radius: 50%; background: var(--ice); color: var(--blue-deep); display: grid; place-items: center; font-family: var(--f-mono); font-weight: 500; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-card); list-style: none; padding: 0; margin: 0; }
+.step .n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 17px; margin-bottom: 6px; }
 .step p { color: var(--ink-2); font-size: 16px; }
 
 /* download band */
-.dl { background: var(--band); color: var(--white); border: 1px solid var(--band-line); border-radius: 48px; padding-block: 72px; margin-inline: max(8px, env(safe-area-inset-left, 0px)); position: relative; overflow: hidden; }
-.dl .blob { background: var(--blue); }
-.dl .d1 { width: 360px; height: 360px; right: -120px; top: -140px; opacity: .9; }
-.dl .d2 { width: 160px; height: 160px; right: 140px; bottom: -90px; background: #2A3A66; }
+.dl { background: var(--band); color: var(--white); border: 1px solid var(--band-line); border-radius: var(--r-band); padding-block: 72px; margin-inline: max(16px, env(safe-area-inset-left, 0px)); position: relative; overflow: hidden; }
 .dl-in { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
-.dl p { color: #B7C1D6; max-width: 34em; }
+.dl p { color: #C3CCDE; max-width: 34em; }
 .dl .err { display: none; align-items: center; gap: 10px; background: #2A1416; color: #FFB4A9; border: 1px solid #5A2228; border-radius: 999px; padding: 8px 16px 8px 10px; }
 .dl .err.show { display: inline-flex; }
 .err code { font-family: var(--f-mono); font-size: 12.5px; background: #3E1B1F; padding: 2px 8px; border-radius: 999px; }
@@ -284,52 +282,47 @@ figure { margin: 0; }
 footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
 .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
 .foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.foot a, .foot span { transition: color .15s ease; }
 .foot a { text-decoration: none; }
 .foot a:hover { color: var(--blue); }
 
 @media (max-width: 900px) {
   .hero-grid, .sec-head, .modes { grid-template-columns: 1fr; }
   .feats, .steps { grid-template-columns: 1fr 1fr; }
-  .hero-art { min-height: 520px; }
+  
 }
 @media (max-width: 620px) {
   body { font-size: 16px; }
   .nav-links a.l { display: none; }
   .feats, .steps { grid-template-columns: 1fr; }
   .hero { padding-block: 24px 40px; }
-  .hero-art { min-height: 0; padding-block: 24px; }
-  .f1 { left: 0; top: 10%; } .f2 { right: 0; } .f3 { left: 0; }
-  .b1 { width: 320px; height: 320px; }
-  .b2 { width: 72px; height: 72px; }
-  section { padding-block: 48px; }
+  .hero-art { padding-block: 24px; }
+  .hero-art .phone { zoom: 1.05; }
+  section { padding-block: 56px; }
+  .btn-cta { width: 100%; justify-content: center; }
   .screens-band, .dl { border-radius: 32px; padding-block: 48px; }
   .mode { padding: 24px; border-radius: 28px; }
-  .float { font-size: 12.5px; }
 }
 /* plan section: washer / dryer timeline */
-.plan-card { background: var(--ice-2); border: 1px solid var(--line); border-radius: 32px; padding: 28px; }
+.plan-card { background: var(--ice-2); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--pad-card); }
 .tl-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; margin-bottom: 20px; }
 .tl-head b { font-family: var(--f-display); font-weight: 500; font-size: 19px; }
 .tl-head span { color: var(--ink-2); }
 .tl { display: grid; grid-template-columns: 64px 1fr; gap: 10px 12px; align-items: center; }
-.tl-k { font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); }
+.tl-k { font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .tl-lane { position: relative; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
-.tl-lane i { position: absolute; top: 4px; bottom: 4px; border-radius: 9px; font-style: normal; font-size: 13px; display: flex; align-items: center; gap: 5px; padding: 0 10px; overflow: hidden; white-space: nowrap; border: 2px solid var(--surface); }
+.tl-lane i { position: absolute; top: 4px; bottom: 4px; border-radius: 8px; font-style: normal; font-size: 13px; display: flex; align-items: center; gap: 5px; padding: 0 10px; overflow: hidden; white-space: nowrap; border: 2px solid var(--surface); }
 .tl-lane i small { font-size: inherit; opacity: .85; }
 .tl-lane i.w { background: var(--blue); color: var(--on-accent); }
 .tl-lane i.d { background: var(--amber-soft); color: var(--amber-fg); }
 .tl-lane i.r { background: var(--green-soft); color: var(--green-fg); }
-.tl-ticks { display: flex; justify-content: space-between; color: var(--ink-2); font-size: 11.5px; }
-.plan-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
-.pp { border: 1px solid var(--line); border-radius: 28px; padding: 26px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pp .fi { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ice); color: var(--blue); }
-.pp .fi svg { width: 22px; height: 22px; }
+.tl-ticks { display: flex; justify-content: space-between; color: var(--ink-2); font-size: 13px; }
+.plan-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-card); margin-top: var(--gap-card); }
 .pp p { color: var(--ink-2); font-size: 16px; }
-.combo { margin-top: 16px; background: var(--band); color: var(--white); border: 1px solid var(--band-line); border-radius: 32px; padding: 28px; display: grid; grid-template-columns: .9fr 1.1fr; gap: 28px; align-items: center; }
+.combo { margin-top: var(--gap-card); background: var(--band); color: var(--white); border: 1px solid var(--band-line); border-radius: var(--r-card); padding: var(--pad-card); display: grid; grid-template-columns: .9fr 1.1fr; gap: 28px; align-items: center; }
 .combo h3 { font-size: 22px; margin-bottom: 10px; }
-.combo p { color: #B7C1D6; }
-.combo .eyebrow { color: #A9C3FF; }
-.combo .tl-k { color: #B7C1D6; }
+.combo p { color: #C3CCDE; }
+.combo .tl-k { color: #C3CCDE; }
 .combo .tl-lane { background: #141B2C; border-color: #26304A; }
 .combo .tl-lane i { border-color: #141B2C; }
 .combo .tl-lane i.w { background: #4C82FF; color: #fff; }
@@ -371,6 +364,10 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
     <symbol id="s-ironlow" viewBox="0 0 24 24"><path d="M3 18h18l-1.6-7.5H9.2C6 10.5 4 13.6 3 18Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 10.5V7.5h7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="14.4" r="1.3" fill="currentColor"/></symbol>
     <symbol id="s-dryclean" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" font-family="system-ui, sans-serif">P</text></symbol>
     <symbol id="s-flatdry" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 12h10" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="8" y="8" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-load" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 6.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></symbol>
     <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 5v14M7 5v14M9.5 5v14M13 5v14M15 5v14M18 5v14M20 5v14" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></symbol>
@@ -400,7 +397,7 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
           <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </button>
-        <a class="btn btn-black" href="/app/">Open web app</a>
+        <a class="btn btn-blue" href="/app/" data-open>Open web app</a>
       </nav>
     </div>
   </div>
@@ -410,24 +407,15 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="pill"><i></i>Web app · laundry planner for any washer &amp; dryer</span>
-        <h1>Plan every load.<br><em>Finish laundry sooner.</em></h1>
+        <h1>Plan every load.<br><span class="accent">Finish laundry sooner.</span></h1>
         <p class="lede">Pick what’s in the basket and Washtag plans laundry day: which things wash together, which batch goes in first, when to move each one to the dryer, and the cycle to pick on your own machines. The washer and dryer stay busy, nothing waits in a wet pile, and nothing shrinks, because Washtag follows every care label.</p>
         <div class="cta-row">
-          <a class="btn btn-black store" href="/app/">
-            <span><small>Free, no download</small><b>Open Washtag</b></span>
-          </a>
+          <a class="btn btn-blue btn-cta" href="/app/" data-open><span class="spin" aria-hidden="true"></span><span class="lbl">Open Washtag</span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
-        <p class="cta-note mono">Free · washer + dryer, or a washer-dryer combo · works in Safari, add it to your Home Screen</p>
+        <p class="cta-note">Free, in your phone’s browser. Nothing to install.</p>
       </div>
 
       <div class="hero-art" aria-hidden="true">
-        <div class="blob b1"></div>
-        <div class="blob b2"></div>
-        <div class="blob b3"></div>
-        <div class="float f1"><span class="ic"><svg><use href="#i-washer"/></svg></span>Towels first, then darks</div>
-        <div class="float f2"><span class="ic"><svg><use href="#s-notumble"/></svg></span>Pull the sweater out first</div>
-        <div class="float f3"><span class="ic"><svg><use href="#i-order"/></svg></span>All done by <span class="conf">2:25 pm</span></div>
 
         <!-- Hero phone: the laundry plan -->
         <div class="phone">
@@ -439,7 +427,7 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
               <div class="card" style="padding:6px 10px;display:flex;align-items:center;gap:8px"><svg style="width:18px;height:18px;color:var(--a-tub)"><use href="#i-washer"/></svg><span><b>Your washer &amp; dryer</b><br><span class="muted">Front loader · Electric dryer</span></span></div>
               <div class="card">
                 <h4 style="font-size:13px;margin-bottom:2px">Washtag recommends 3 loads</h4>
-                <div class="muted">Start 11:00 · done by 2:25 pm</div>
+                <div class="muted">Start 11:00 · <span class="conf">done by 2:25 pm</span></div>
                 <div class="mtl" aria-hidden="true">
                   <span class="mtl-k">Washer</span><div class="mtl-lane"><i class="w" style="left:0;width:39%">1</i><i class="w" style="left:39%;width:34%">2</i><i class="w" style="left:73%;width:27%">3</i></div>
                   <span class="mtl-k">Dryer</span><div class="mtl-lane"><i class="d" style="left:39%;width:29%">1</i><i class="d" style="left:73%;width:24%">2</i></div>
@@ -457,11 +445,12 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                 <div style="font-weight:700">3 · Wool &amp; silk</div>
                 <div class="muted">Wash 1:30 · low spin · dry flat on the rack</div>
               </div>
+              <div class="warn"><b>Before drying load 1:</b> pull the wool sweater out and lay it flat.</div>
             </div>
             <div class="tabbar">
-              <span class="tab"><svg><use href="#i-tag"/></svg>Scan</span>
+              <span class="tab"><svg><use href="#i-scan"/></svg>Scan</span>
               <span class="tab"><svg><use href="#i-list"/></svg>Index</span>
-              <span class="tab on"><svg><use href="#i-basket"/></svg>This load</span>
+              <span class="tab on"><svg><use href="#i-load"/></svg>This load</span>
               <span class="tab"><svg><use href="#i-people"/></svg>Household</span>
             </div>
           </div>
@@ -474,13 +463,12 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="eyebrow mono">How it plans</span>
-          <h2>Laundry day, in the right order.</h2>
+          <h2>Every load in the fastest order.</h2>
         </div>
         <p>Washtag groups the basket by care, colour and weight, sizes each batch to your drum, then picks the order that finishes soonest. While one load dries, the next one is already washing.</p>
       </div>
       <div class="plan-card">
-        <div class="tl-head"><b>Saturday’s basket</b><span class="mono">Front loader + electric dryer · 3 loads · about 3 h 25 min</span></div>
+        <div class="tl-head"><b>Saturday’s basket</b><span>Front loader + electric dryer · 3 loads · about 3 h 25 min</span></div>
         <div class="tl" role="img" aria-label="Timeline: towels wash 11:00 to 12:20 then dry until 1:20; darks wash 12:20 to 1:30 then dry until 2:20; wool washes 1:30 to 2:25 and dries flat on the rack.">
           <span class="tl-k">Washer</span>
           <div class="tl-lane"><i class="w" style="left:0;width:39%"><b>Towels</b><small>80 min</small></i><i class="w" style="left:39%;width:34%"><b>Darks</b><small>70 min</small></i><i class="w" style="left:73%;width:27%"><b>Wool</b><small>55 min</small></i></div>
@@ -489,17 +477,16 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
           <span class="tl-k">Rack</span>
           <div class="tl-lane"><i class="r" style="left:73%;width:27%">Sweater, dry flat</i></div>
           <span></span>
-          <div class="tl-ticks mono"><span>11:00</span><span>12:00</span><span>1:00</span><span>2:00</span></div>
+          <div class="tl-ticks"><span>11:00</span><span>12:00</span><span>1:00</span><span>2:00</span></div>
         </div>
       </div>
       <div class="plan-points">
         <div class="pp"><span class="fi"><svg><use href="#i-basket"/></svg></span><h3>Batches that belong together</h3><p>Towels with towels, darks with darks, wool on its own. Each batch is sized to fit your drum, and anything that can’t go in the machine is flagged.</p></div>
         <div class="pp"><span class="fi"><svg><use href="#i-order"/></svg></span><h3>The order that finishes first</h3><p>Quick-washing, slow-drying loads go first so the dryer is never waiting. Air-dry loads go last. You get a finish time before you start.</p></div>
-        <div class="pp"><span class="fi"><svg><use href="#s-tumblelow"/></svg></span><h3>When to switch</h3><p>Each load says when it moves to the dryer, the heat to use, and which items to pull out and hang up first.</p></div>
+        <div class="pp"><span class="fi"><svg><use href="#i-clock"/></svg></span><h3>When to switch</h3><p>Each load says when it moves to the dryer, the heat to use, and which items to pull out and hang up first.</p></div>
       </div>
       <div class="combo">
         <div>
-          <span class="eyebrow mono">Washer-dryer combos</span>
           <h3>One machine? Washtag plans for that too.</h3>
           <p>A combo washes and dries in the same drum, so Washtag keeps every batch to what it can dry, runs the air-dry loads first so they dry on the rack while the machine keeps going, and tells you when a single Wash + Dry cycle will do.</p>
         </div>
@@ -517,7 +504,6 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="eyebrow mono">How it knows your clothes</span>
           <h2>Scan each thing once. It’s planned for good.</h2>
         </div>
         <p>The plan is only as good as what Washtag knows about each item. Photograph a care label or scan a barcode once, and every future plan respects that item’s temperature, cycle and drying rules.</p>
@@ -527,7 +513,7 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
           <span class="mode-ic"><svg><use href="#i-tag"/></svg></span>
           <h3>Care symbols</h3>
           <p>Photograph a wash label flat and in focus. Each symbol is decoded into a temperature, a cycle and a list of things to avoid, with a confidence score next to every one. Text in other languages is translated.</p>
-          <div class="eg mono"><span>wash ≤30°C</span><span>no bleach</span><span>no tumble</span><span>iron ·</span><span>dry clean P</span></div>
+          <div class="eg"><span>Wash ≤30°C</span><span>No bleach</span><span>No tumble dry</span><span>Iron low</span><span>Dry clean</span></div>
         </article>
         <article class="mode m2">
           <span class="mode-ic"><svg><use href="#i-barcode"/></svg></span>
@@ -543,31 +529,15 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="eyebrow mono">What you get</span>
-          <h2>Everything laundry day needs.</h2>
+          <h2>Tuned to your own machines.</h2>
         </div>
-        <p>A plan for the whole basket, settings for your own machines, and the care rules behind every choice.</p>
+        <p>Add your washer and dryer once. Every plan after that uses their real drum size, cycles and detergent type.</p>
       </div>
       <div class="feats">
-        <div class="feat">
-          <span class="fi"><svg><use href="#i-basket"/></svg></span>
-          <h3>Sort my laundry</h3>
-          <p>Pick everything in the basket. Washtag recommends how to group it into loads by care, colour and towels, sized to fit your drum, and flags anything to keep out of the machine.</p>
-        </div>
-        <div class="feat">
-          <span class="fi"><svg><use href="#i-order"/></svg></span>
-          <h3>The order to run them</h3>
-          <p>Washtag recommends which load goes first so the dryer is busy while the next one washes, and tells you roughly how long the whole basket takes.</p>
-        </div>
         <div class="feat">
           <span class="fi"><svg><use href="#i-washer"/></svg></span>
           <h3>Your washer &amp; dryer</h3>
           <p>Add your models to get the maker’s specs: drum size, HE detergent, spin speed and the cycle names on your own control panel. Front loader, top loader or washer-dryer combo, and no model number needed.</p>
-        </div>
-        <div class="feat">
-          <span class="fi"><svg><use href="#s-tumblelow"/></svg></span>
-          <h3>Dryer settings</h3>
-          <p>Washtag recommends the heat level and cycle for your dryer, and which items to pull out to air dry first.</p>
         </div>
         <div class="feat">
           <span class="fi"><svg><use href="#i-drop"/></svg></span>
@@ -603,10 +573,9 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="eyebrow mono">Inside the app</span>
-          <h2>Four tabs. No clutter.</h2>
+          <h2>Scan, save, plan, share. Four tabs.</h2>
         </div>
-        <p>Scan, Index, This load and Household. Swipe through the screens below.</p>
+        <p>Scan reads labels and barcodes, Index keeps every item, This load plans the basket, Household tags who owns what. Swipe to see each one.</p>
       </div>
 
       <div class="shots" tabindex="0" aria-label="App screens">
@@ -618,10 +587,6 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
               <div class="sbar"><span>9:41</span><span class="r"><i style="width:3px;height:5px"></i><i style="width:3px;height:7px"></i><i style="width:3px;height:9px"></i><i style="width:16px;height:8px;border-radius:3px"></i></span></div>
               <div class="scr-body">
                 <div class="scr-title">Washtag</div>
-                <div class="seg">
-                  <div class="on"><svg><use href="#i-tag"/></svg><b>Care symbols</b><small>Photo of a wash label</small></div>
-                  <div><svg><use href="#i-barcode"/></svg><b>UPC / barcode</b><small>Look up the product</small></div>
-                </div>
                 <div class="dropbox" style="position:relative">
                   <div class="tag">
                     <div class="t-top">100% MERINO WOOL</div>
@@ -631,7 +596,8 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                     <div class="t-txt">WASH INSIDE OUT · DRY FLAT<br>MADE IN PORTUGAL · RN 54023</div>
                   </div>
                   <div class="scanline"></div>
-                  <div class="ios-btns"><span class="ios-btn p">Take photo</span><span class="ios-btn">Choose photo</span></div>
+                  <span class="ios-btn p big"><svg><use href="#i-scan"/></svg>Scan</span>
+                  <span class="ios-btn ghost big"><svg><use href="#i-photo"/></svg>Choose photo</span>
                 </div>
                 <div class="status">Read 6 symbols and the fibre content. Saved as “Grey merino sweater”.</div>
                 <div class="card">
@@ -640,14 +606,14 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                 </div>
               </div>
               <div class="tabbar">
-                <span class="tab on"><svg><use href="#i-tag"/></svg>Scan</span>
+                <span class="tab on"><svg><use href="#i-scan"/></svg>Scan</span>
                 <span class="tab"><svg><use href="#i-list"/></svg>Index</span>
-                <span class="tab"><svg><use href="#i-basket"/></svg>This load</span>
+                <span class="tab"><svg><use href="#i-load"/></svg>This load</span>
                 <span class="tab"><svg><use href="#i-people"/></svg>Household</span>
               </div>
             </div>
           </div>
-          <figcaption><b>Scan once</b><span>A photo of the care label, read in seconds</span></figcaption>
+          <figcaption><b>Scan once</b><span>Labels, barcodes or products, one camera</span></figcaption>
         </figure>
 
         <!-- 1. Result -->
@@ -675,9 +641,9 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                 </div>
               </div>
               <div class="tabbar">
-                <span class="tab on"><svg><use href="#i-tag"/></svg>Scan</span>
+                <span class="tab on"><svg><use href="#i-scan"/></svg>Scan</span>
                 <span class="tab"><svg><use href="#i-list"/></svg>Index</span>
-                <span class="tab"><svg><use href="#i-basket"/></svg>This load</span>
+                <span class="tab"><svg><use href="#i-load"/></svg>This load</span>
                 <span class="tab"><svg><use href="#i-people"/></svg>Household</span>
               </div>
             </div>
@@ -693,12 +659,9 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
               <div class="sbar"><span>9:41</span><span class="r"><i style="width:3px;height:5px"></i><i style="width:3px;height:7px"></i><i style="width:3px;height:9px"></i><i style="width:16px;height:8px;border-radius:3px"></i></span></div>
               <div class="scr-body">
                 <div class="scr-title">Washtag</div>
-                <div class="seg">
-                  <div><svg><use href="#i-tag"/></svg><b>Care symbols</b><small>Photo of a wash label</small></div>
-                  <div class="on"><svg><use href="#i-barcode"/></svg><b>UPC / barcode</b><small>Look up the product</small></div>
-                </div>
+                <div class="dropbox" style="padding:8px"><b>Scan anything laundry</b><span class="ios-btn p big"><svg><use href="#i-scan"/></svg>Scan</span></div>
                 <div class="card">
-                  <h4>Or type the number under the barcode</h4>
+                  <h4>Or type a barcode or item number</h4>
                   <div style="display:flex;gap:6px;align-items:center"><span style="flex:1;border:1px solid var(--a-line);border-radius:6px;padding:4px 6px;font-family:var(--f-mono);font-size:9.5px">037000127864</span><span class="ios-btn">Look up</span></div>
                   <div class="muted" style="margin-top:4px;font-size:9px">✓ Valid UPC-A check digit</div>
                 </div>
@@ -713,9 +676,9 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                 </div>
               </div>
               <div class="tabbar">
-                <span class="tab on"><svg><use href="#i-tag"/></svg>Scan</span>
+                <span class="tab on"><svg><use href="#i-scan"/></svg>Scan</span>
                 <span class="tab"><svg><use href="#i-list"/></svg>Index</span>
-                <span class="tab"><svg><use href="#i-basket"/></svg>This load</span>
+                <span class="tab"><svg><use href="#i-load"/></svg>This load</span>
                 <span class="tab"><svg><use href="#i-people"/></svg>Household</span>
               </div>
             </div>
@@ -751,9 +714,9 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                 </div>
               </div>
               <div class="tabbar">
-                <span class="tab"><svg><use href="#i-tag"/></svg>Scan</span>
+                <span class="tab"><svg><use href="#i-scan"/></svg>Scan</span>
                 <span class="tab"><svg><use href="#i-list"/></svg>Index</span>
-                <span class="tab on"><svg><use href="#i-basket"/></svg>This load</span>
+                <span class="tab on"><svg><use href="#i-load"/></svg>This load</span>
                 <span class="tab"><svg><use href="#i-people"/></svg>Household</span>
               </div>
             </div>
@@ -781,9 +744,9 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
                 </div>
               </div>
               <div class="tabbar">
-                <span class="tab"><svg><use href="#i-tag"/></svg>Scan</span>
+                <span class="tab"><svg><use href="#i-scan"/></svg>Scan</span>
                 <span class="tab on"><svg><use href="#i-list"/></svg>Index</span>
-                <span class="tab"><svg><use href="#i-basket"/></svg>This load</span>
+                <span class="tab"><svg><use href="#i-load"/></svg>This load</span>
                 <span class="tab"><svg><use href="#i-people"/></svg>Household</span>
               </div>
             </div>
@@ -791,7 +754,7 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
           <figcaption><b>Your index</b><span>Every scan, filtered by person</span></figcaption>
         </figure>
       </div>
-      <p class="mock-note mono">Screens are drawn from the app’s layout with example items.</p>
+      <p class="mock-note">Screens are drawn from the app’s layout with example items.</p>
     </div>
   </div>
 
@@ -799,7 +762,6 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="eyebrow mono">How it works</span>
           <h2>From basket to folded in three steps.</h2>
         </div>
       </div>
@@ -812,16 +774,11 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
   </section>
 
   <div id="download" class="dl">
-    <div class="blob d1"></div>
-    <div class="blob d2"></div>
     <div class="wrap dl-in">
-      <span class="pill" style="background:#1A2030;color:#DCE6FA"><i></i>Any phone · works in your browser</span>
-      <h2>Laundry day, sorted.</h2>
-      <p>Washtag is free. Scan a few things, pick the basket, and get your first plan in about a minute.</p>
+      <h2>Get your first laundry plan in about a minute.</h2>
+      <p>Washtag is free and runs in your browser. Scan a few things, tick what’s in the basket, and follow the plan.</p>
       <div class="cta-row" style="margin-top:6px">
-        <a class="btn btn-white store" href="/app/">
-          <span><small>Free, no download</small><b>Open Washtag</b></span>
-        </a>
+        <a class="btn btn-white btn-cta" href="/app/" data-open><span class="spin" aria-hidden="true"></span><span class="lbl">Open Washtag</span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
     </div>
   </div>
@@ -838,11 +795,20 @@ footer { padding-block: 40px 56px; color: var(--ink-2); font-size: 14px; }
       <a href="/support">Support</a>
       <a href="/privacy">Privacy</a>
     </nav>
-    <span class="mono">©2026 made with 💙 by daedalus</span>
+    <span>©2026 made with 💙 by daedalus</span>
   </div>
 </footer>
 
 <script>
+  // Loading state: the Open buttons show a spinner while the app loads.
+  document.querySelectorAll("[data-open]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    a.classList.add("is-loading");
+    const l = a.querySelector(".lbl"); if (l) l.textContent = "Opening…";
+  }));
+  addEventListener("pageshow", () => document.querySelectorAll("[data-open].is-loading").forEach((a) => {
+    a.classList.remove("is-loading"); const l = a.querySelector(".lbl"); if (l) l.textContent = "Open Washtag";
+  }));
 // Theme: follows the device setting until the visitor picks one with the toggle.
 (() => {
   const root = document.documentElement, btn = document.getElementById("theme-btn");
